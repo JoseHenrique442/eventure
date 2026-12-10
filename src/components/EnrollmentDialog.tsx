@@ -199,7 +199,7 @@ export function EnrollmentDialog({ eventId, tickets, onSuccess }: EnrollmentDial
                             className="flex items-center space-x-3 space-y-0 border rounded-lg p-4 hover:border-primary transition-colors"
                           >
                             <FormControl>
-                              <RadioGroupItem value={ticket.id} />
+                              <RadioGroupItem value={ticket.id} disabled={ticket.quantity_available < 1} />
                             </FormControl>
                             <div className="flex-1">
                               <FormLabel className="font-semibold capitalize cursor-pointer">
@@ -217,7 +217,7 @@ export function EnrollmentDialog({ eventId, tickets, onSuccess }: EnrollmentDial
                                 }
                               </p>
                               <p className="text-xs text-muted-foreground">
-                                {ticket.quantity_available} disponíveis
+                                {ticket.quantity_available > 0 ? `${ticket.quantity_available} disponíveis` : "Esgotado"}
                               </p>
                             </div>
                           </FormItem>

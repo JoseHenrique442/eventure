@@ -8,7 +8,17 @@ const router = express.Router();
 // GET all events
 router.get('/', async (req, res) => {
   try {
-    const events = await queryRows('SELECT * FROM events ORDER BY start_date DESC');
+    const events = await queryRows(`
+      SELECT e.*,
+        (SELECT MIN(t.price) FROM tickets t WHERE t.event_id = e.id) AS min_price,
+        (SELECT COALESCE(SUM(t.quantity_available), 0) FROM tickets t WHERE t.event_id = e.id) AS tickets_left,
+        EXISTS (
+          SELECT 1 FROM activities a
+          JOIN activity_speakers asp ON asp.activity_id = a.id
+          JOIN speakers s ON s.id = asp.speaker_id
+          WHERE a.event_id = e.id AND s.speaker_type = 'celebridade'
+        ) AS has_celebrity
+      FROM events e ORDER BY e.start_date DESC`);
     res.json(events);
   } catch (error) {
     console.error('Error fetching events:', error);

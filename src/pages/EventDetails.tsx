@@ -396,7 +396,7 @@ const EventDetails = () => {
                             </span>
                           </div>
                           <p className="text-sm text-muted-foreground">
-                            {ticket.quantity_available} disponíveis
+                            {ticket.quantity_available > 0 ? `${ticket.quantity_available} disponíveis` : "Esgotado"}
                           </p>
                         </div>
                       ))}
@@ -418,6 +418,8 @@ const EventDetails = () => {
                         >
                           Ver Meu Ingresso
                         </Button>
+                      ) : tickets && tickets.length > 0 && tickets.every((t) => t.quantity_available < 1) ? (
+                        <Button className="w-full" size="lg" disabled>Esgotado</Button>
                       ) : tickets && tickets.length > 0 && (
                         <EnrollmentDialog 
                           eventId={id!} 

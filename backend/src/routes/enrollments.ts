@@ -128,6 +128,13 @@ router.post('/', authenticateUser, async (req: AuthRequest, res) => {
       [participant_id, req.userId]
     );
     if (!owner.length) return res.status(403).json({ error: 'Participante inválido para este usuário' });
+    if (ticket_id) {
+      const [ticket] = await queryRows<{ quantity_available: number }>(
+        'SELECT quantity_available FROM tickets WHERE id = ? AND event_id = ?', [ticket_id, event_id]
+      );
+      if (!ticket) return res.status(400).json({ error: 'Ingresso inválido' });
+      if (ticket.quantity_available < 1) return res.status(409).json({ error: 'Ingresso esgotado' });
+    }
 
     const confirmationCode = `${String(event_id).slice(0, 8)}-${Date.now()}`.toUpperCase();
     const result = await query(`

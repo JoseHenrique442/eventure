@@ -7,8 +7,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import eventureLogoUrl from "@/assets/eventure-logo.png";
 import { useEventSearch } from "@/hooks/useEventSearch";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { defaultFilters, filterEvents, type EventFilters, type FilterableEvent } from "@/lib/eventFilters";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { X } from "lucide-react";
+
+type HomeEvent = FilterableEvent & { id: string; image_url?: string | null; event_type: "presencial" | "online" | "hibrido" };
 
 const Index = () => {
   const { searchTerm, setSearchTerm } = useEventSearch();
@@ -18,24 +24,15 @@ const Index = () => {
     queryFn: () => eventsApi.getAll(),
   });
 
-  console.log('Events from API:', events);
+  const [filters, setFilters] = useState<Omit<EventFilters, "search">>(defaultFilters);
+  const filtersActive = filters.type !== "todos" || filters.period !== "todos" || filters.maxPrice !== null || filters.celebritiesOnly;
+  const update = (patch: Partial<typeof filters>) => setFilters((f) => ({ ...f, ...patch }));
 
-  // Filtrar eventos baseado no termo de busca
-  const filteredEvents = useMemo(() => {
-    if (!events) return [];
-    if (!searchTerm.trim()) return events;
-
-    const lowerSearchTerm = searchTerm.toLowerCase().trim();
-    
-    return events.filter((event) => {
-      const matchName = event.name.toLowerCase().includes(lowerSearchTerm);
-      const matchDescription = event.description?.toLowerCase().includes(lowerSearchTerm);
-      const matchLocation = event.location?.toLowerCase().includes(lowerSearchTerm);
-      const matchType = event.event_type.toLowerCase().includes(lowerSearchTerm);
-      
-      return matchName || matchDescription || matchLocation || matchType;
-    });
-  }, [events, searchTerm]);
+  const filteredEvents = useMemo(
+    () => filterEvents((events ?? []) as HomeEvent[], { ...filters, search: searchTerm }),
+    [events, filters, searchTerm]
+  );
+  const clearAll = () => { setSearchTerm(''); setFilters(defaultFilters); };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -65,11 +62,58 @@ const Index = () => {
               )}
             </div>
             <p className="text-lg text-muted-foreground">
-              {searchTerm 
+              {searchTerm || filtersActive
                 ? `${filteredEvents.length} evento${filteredEvents.length !== 1 ? 's' : ''} encontrado${filteredEvents.length !== 1 ? 's' : ''}`
                 : "Descubra os eventos mais populares e comece sua jornada"
               }
             </p>
+          </div>
+
+          <div className="flex flex-wrap items-end gap-4 mb-8 p-4 rounded-lg border bg-card">
+            <div className="space-y-1">
+              <Label>Tipo</Label>
+              <Select value={filters.type} onValueChange={(v) => update({ type: v as EventFilters["type"] })}>
+                <SelectTrigger className="w-40" aria-label="Tipo"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos</SelectItem>
+                  <SelectItem value="presencial">Presencial</SelectItem>
+                  <SelectItem value="online">Online</SelectItem>
+                  <SelectItem value="hibrido">Híbrido</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label>Quando</Label>
+              <Select value={filters.period} onValueChange={(v) => update({ period: v as EventFilters["period"] })}>
+                <SelectTrigger className="w-40" aria-label="Quando"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Qualquer data</SelectItem>
+                  <SelectItem value="proximos">Próximos</SelectItem>
+                  <SelectItem value="encerrados">Encerrados</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1">
+              <Label>Preço</Label>
+              <Select value={filters.maxPrice === null ? "todos" : String(filters.maxPrice)}
+                onValueChange={(v) => update({ maxPrice: v === "todos" ? null : Number(v) })}>
+                <SelectTrigger className="w-40" aria-label="Preço"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Qualquer preço</SelectItem>
+                  <SelectItem value="0">Grátis</SelectItem>
+                  <SelectItem value="50">Até R$ 50</SelectItem>
+                  <SelectItem value="100">Até R$ 100</SelectItem>
+                  <SelectItem value="200">Até R$ 200</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2 h-10">
+              <Switch id="f-celeb" checked={filters.celebritiesOnly} onCheckedChange={(c) => update({ celebritiesOnly: c })} />
+              <Label htmlFor="f-celeb">Com celebridades</Label>
+            </div>
+            {(filtersActive || searchTerm) && (
+              <Button variant="ghost" size="sm" onClick={clearAll} className="gap-1"><X className="w-4 h-4" />Limpar filtros</Button>
+            )}
           </div>
 
           {isLoading ? (
@@ -102,14 +146,14 @@ const Index = () => {
           ) : (
             <div className="text-center py-16">
               <p className="text-xl text-muted-foreground mb-4">
-                Nenhum evento encontrado para "{searchTerm}"
+                {searchTerm ? `Nenhum evento encontrado para "${searchTerm}"` : "Nenhum evento com esses filtros"}
               </p>
               <p className="text-muted-foreground mb-6">
                 Tente buscar por outros termos ou explore todos os eventos disponíveis
               </p>
               <Button 
                 variant="outline"
-                onClick={() => setSearchTerm('')}
+                onClick={clearAll}
               >
                 Ver todos os eventos
               </Button>
