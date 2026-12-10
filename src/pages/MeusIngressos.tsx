@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Ticket, Calendar, MapPin, FileText } from "lucide-react";
+import { Ticket, Calendar, MapPin, FileText, Award } from "lucide-react";
 import { useEnrollments } from "@/hooks/useEnrollments";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -135,7 +135,7 @@ export default function MeusIngressos() {
                         )}
                       </div>
 
-                      <div className="flex gap-3">
+                      <div className="flex flex-wrap gap-3">
                         <Button
                           variant="default"
                           onClick={() => navigate(`/evento/${enrollment.event.id}`)}
@@ -143,6 +143,15 @@ export default function MeusIngressos() {
                         >
                           Ver Evento
                         </Button>
+                        {enrollment.enrollment_status === "confirmada" && enrollment.confirmation_code && (
+                          new Date(enrollment.event.end_date) <= new Date() ? (
+                            <Button variant="outline" onClick={() => navigate(`/certificado/${enrollment.confirmation_code}`)}>
+                              <Award className="h-4 w-4 mr-2" /> Ver certificado
+                            </Button>
+                          ) : (
+                            <span className="self-center text-xs text-muted-foreground">Certificado disponível após o evento</span>
+                          )
+                        )}
                         {enrollment.ticket && Number(enrollment.ticket.price) > 0 && (
                           <div className="flex items-center gap-2 px-4 py-2 bg-muted rounded-lg">
                             <span className="text-sm text-muted-foreground">Valor:</span>

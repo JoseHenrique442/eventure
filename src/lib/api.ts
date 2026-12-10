@@ -141,3 +141,21 @@ export const evaluationsApi = {
   create: (data: { activity_id: string; rating: number; comment?: string }) =>
     fetchWithAuth("/evaluations", { method: "POST", body: JSON.stringify(data) }),
 };
+
+// Certificates (público)
+export interface Certificate {
+  code: string;
+  participant_name: string;
+  event_name: string;
+  start_date: string;
+  end_date: string;
+  location: string | null;
+}
+export const certificatesApi = {
+  getByCode: async (code: string): Promise<Certificate> => {
+    const res = await fetch(`${API_BASE_URL}/certificates/${encodeURIComponent(code)}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Certificado não encontrado");
+    return data;
+  },
+};

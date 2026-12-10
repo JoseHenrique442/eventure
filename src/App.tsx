@@ -9,6 +9,7 @@ import Auth from "./pages/Auth";
 import MeusIngressos from "./pages/MeusIngressos";
 import CriarEvento from "./pages/CriarEvento";
 import Checkout from "./pages/Checkout";
+import Certificado from "./pages/Certificado";
 import NotFound from "./pages/NotFound";
 import { AuthProvider } from "./components/AuthProvider";
 
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/meus-ingressos" element={<MeusIngressos />} />
           <Route path="/criar-evento" element={<CriarEvento />} />
           <Route path="/checkout/:enrollmentId" element={<Checkout />} />
+          <Route path="/certificado/:codigo" element={<Certificado />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
           </Routes>
