@@ -10,6 +10,7 @@ import ticketsRouter from './routes/tickets';
 import speakersRouter from './routes/speakers';
 import paymentsRouter from './routes/payments';
 import authRouter from './routes/auth';
+import evaluationsRouter from './routes/evaluations';
 
 dotenv.config();
 
@@ -45,6 +46,7 @@ app.use('/api/participants', participantsRouter);
 app.use('/api/tickets', ticketsRouter);
 app.use('/api/speakers', speakersRouter);
 app.use('/api/payments', paymentsRouter);
+app.use('/api/evaluations', evaluationsRouter);
 
 // Error handling
 app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {

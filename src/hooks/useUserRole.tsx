@@ -1,15 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
+import { authApi } from '@/lib/api';
 
 export type UserRole = 'admin' | 'user';
 
-// A API local controlará as permissões; mantemos o comportamento atual da interface.
+// O papel vem do servidor, que também valida cada ação de administrador.
 export const useUserRole = (userId?: string) => {
   return useQuery({
     queryKey: ['user-role', userId],
     queryFn: async () => {
       if (!userId) return null;
-      
-      return 'admin' as UserRole;
+      const data = await authApi.me();
+      return (data.role === 'admin' ? 'admin' : 'user') as UserRole;
     },
     enabled: !!userId,
   });

@@ -128,3 +128,16 @@ export const paymentsApi = {
     body: JSON.stringify(data),
   }),
 };
+
+// Auth
+export const authApi = {
+  me: (): Promise<{ role?: string }> => fetchWithAuth("/auth/me"),
+};
+
+// Evaluations
+export const evaluationsApi = {
+  getMine: (): Promise<{ activity_id: string; rating: number; comment: string | null }[]> =>
+    fetchWithAuth("/evaluations/mine"),
+  create: (data: { activity_id: string; rating: number; comment?: string }) =>
+    fetchWithAuth("/evaluations", { method: "POST", body: JSON.stringify(data) }),
+};

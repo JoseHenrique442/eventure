@@ -1,7 +1,7 @@
 import { getErrorMessage } from '../utils/errors';
 import express from 'express';
 import { query, queryRows } from '../config/database';
-import { authenticateUser, AuthRequest } from '../middleware/auth';
+import { requireAdmin, AuthRequest } from '../middleware/auth';
 
 const router = express.Router();
 
@@ -49,9 +49,7 @@ router.get('/with-celebrities', async (req, res) => {
 // GET single event by ID
 router.get('/:id', async (req, res) => {
   try {
-    console.log('Fetching event with ID:', req.params.id);
     const [event] = await queryRows('SELECT * FROM events WHERE id = ?', [req.params.id]);
-    console.log('Event found:', event);
     if (!event) {
       return res.status(404).json({ error: 'Event not found' });
     }
@@ -63,7 +61,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST create event (admin only)
-router.post('/', authenticateUser, async (req: AuthRequest, res) => {
+router.post('/', requireAdmin, async (req: AuthRequest, res) => {
   try {
     const { name, description, start_date, end_date, location, event_type, image_url } = req.body;
     
@@ -80,7 +78,7 @@ router.post('/', authenticateUser, async (req: AuthRequest, res) => {
 });
 
 // PUT update event
-router.put('/:id', authenticateUser, async (req: AuthRequest, res) => {
+router.put('/:id', requireAdmin, async (req: AuthRequest, res) => {
   try {
     const { name, description, start_date, end_date, location, event_type, image_url } = req.body;
     
@@ -98,7 +96,7 @@ router.put('/:id', authenticateUser, async (req: AuthRequest, res) => {
 });
 
 // DELETE event
-router.delete('/:id', authenticateUser, async (req: AuthRequest, res) => {
+router.delete('/:id', requireAdmin, async (req: AuthRequest, res) => {
   try {
     await query('DELETE FROM events WHERE id = ?', [req.params.id]);
     res.json({ message: 'Event deleted' });

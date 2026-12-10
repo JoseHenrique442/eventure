@@ -3,7 +3,7 @@ import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'crypto';
 import express from 'express';
 import { promisify } from 'util';
 import database, { transaction } from '../config/database';
-import { authenticateUser, AuthRequest, createAccessToken } from '../middleware/auth';
+import { authenticateUser, AuthRequest, createAccessToken, getUserRole } from '../middleware/auth';
 
 const router = express.Router();
 const scrypt = promisify(scryptCallback);
@@ -86,7 +86,7 @@ router.post('/signin', async (req, res) => {
 router.get('/me', authenticateUser, (req: AuthRequest, res) => {
   const user = database.prepare('SELECT * FROM users WHERE id = ?').get(req.userId) as UserRow | undefined;
   if (!user) return res.status(404).json({ error: 'Usuário não encontrado' });
-  res.json({ user: publicUser(user) });
+  res.json({ user: publicUser(user), role: getUserRole(user.id) });
 });
 
 export default router;

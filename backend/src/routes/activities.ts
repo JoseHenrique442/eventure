@@ -1,7 +1,7 @@
 import { getErrorMessage } from '../utils/errors';
 import express from 'express';
 import { query, queryRows } from '../config/database';
-import { authenticateUser } from '../middleware/auth';
+import { requireAdmin } from '../middleware/auth';
 
 const router = express.Router();
 
@@ -66,7 +66,7 @@ router.get('/ranking', async (req, res) => {
       LEFT JOIN evaluations ev ON a.id = ev.activity_id
       GROUP BY a.id, a.title
       HAVING total_avaliacoes > 0
-      ORDER BY media_notas DESC, total_avaliacoes DESC
+      ORDER BY total_avaliacoes DESC, media_notas DESC
       LIMIT ?
     `, [parseInt(limit as string)]);
     
@@ -100,7 +100,7 @@ router.get('/by-event/:eventId', async (req, res) => {
 });
 
 // POST create activity (requires auth)
-router.post('/', authenticateUser, async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
   try {
     const { event_id, title, description, activity_type, activity_date, duration, location } = req.body;
     

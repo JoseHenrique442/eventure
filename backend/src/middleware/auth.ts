@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { NextFunction, Request, Response } from 'express';
+import database from '../config/database';
 
 const tokenSecret = process.env.AUTH_SECRET || 'eventure-local-development-secret';
 
@@ -52,4 +53,19 @@ export const authenticateUser = (req: AuthRequest, res: Response, next: NextFunc
 
   req.userId = payload.sub;
   next();
+};
+
+export const getUserRole = (userId?: string): 'admin' | 'user' => {
+  if (!userId) return 'user';
+  const row = database.prepare('SELECT role FROM user_roles WHERE user_id = ?').get(userId) as { role?: string } | undefined;
+  return row?.role === 'admin' ? 'admin' : 'user';
+};
+
+export const requireAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
+  authenticateUser(req, res, () => {
+    if (getUserRole(req.userId) !== 'admin') {
+      return res.status(403).json({ error: 'Apenas administradores podem realizar esta ação' });
+    }
+    next();
+  });
 };

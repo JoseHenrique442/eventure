@@ -16,6 +16,10 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { CreateActivityDialog } from "@/components/CreateActivityDialog";
 import { EnrollmentDialog } from "@/components/EnrollmentDialog";
 import { useEnrollments } from "@/hooks/useEnrollments";
+import { ActivityRating } from "@/components/ActivityRating";
+import { useActivitiesRanking } from "@/hooks/useActivitiesRanking";
+import { evaluationsApi } from "@/lib/api";
+import { Trophy } from "lucide-react";
 
 const eventTypeLabels = {
   presencial: "Presencial",
@@ -45,6 +49,12 @@ const EventDetails = () => {
   });
 
   const { data: activities, isLoading: activitiesLoading, refetch: refetchActivities } = useActivitiesWithDetails(id);
+  const { data: ranking } = useActivitiesRanking(5);
+  const { data: myEvaluations } = useQuery({
+    queryKey: ["my-evaluations", user?.id],
+    queryFn: () => evaluationsApi.getMine(),
+    enabled: !!user && !!isEnrolled,
+  });
 
   const { data: tickets, isLoading: ticketsLoading } = useQuery({
     queryKey: ["tickets", id],
@@ -252,6 +262,15 @@ const EventDetails = () => {
                               </div>
                             </div>
                           )}
+
+                          {isEnrolled && (
+                            <div className="mt-3 pt-3 border-t">
+                              <ActivityRating
+                                activityId={activity.id}
+                                existing={myEvaluations?.find(ev => ev.activity_id === activity.id)}
+                              />
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -262,6 +281,30 @@ const EventDetails = () => {
                   )}
                 </CardContent>
               </Card>
+
+              {/* Ranking */}
+              {ranking && ranking.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Trophy className="h-5 w-5" />
+                      Atividades mais avaliadas
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ol className="space-y-2">
+                      {ranking.map((item, i) => (
+                        <li key={item.id} className="flex justify-between text-sm">
+                          <span>{i + 1}. {item.title}</span>
+                          <span className="text-muted-foreground">
+                            {item.total_avaliacoes} avaliações · média {Number(item.media_notas).toFixed(1)}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Palestrantes */}
               {speakers && speakers.length > 0 && (
