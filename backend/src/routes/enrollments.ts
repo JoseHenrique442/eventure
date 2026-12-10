@@ -1,7 +1,7 @@
 import { getErrorMessage } from '../utils/errors';
 import express from 'express';
 import database, { query, queryRows, transaction } from '../config/database';
-import { authenticateUser, AuthRequest } from '../middleware/auth';
+import { authenticateUser, requireAdmin, AuthRequest } from '../middleware/auth';
 
 const router = express.Router();
 
@@ -34,7 +34,7 @@ router.get('/my-enrollments', authenticateUser, async (req: AuthRequest, res) =>
   }
 });
 
-router.get('/with-payment-status', authenticateUser, async (_req, res) => {
+router.get('/with-payment-status', requireAdmin, async (_req, res) => {
   try {
     const enrollments = await queryRows(`
       SELECT e.id, e.enrollment_status, e.enrollment_date,

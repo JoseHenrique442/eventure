@@ -1,3 +1,4 @@
+import adminRouter from './routes/admin';
 import { getErrorMessage } from './utils/errors';
 import express from 'express';
 import cors from 'cors';
@@ -51,6 +52,7 @@ app.use('/api/payments', paymentsRouter);
 app.use('/api/evaluations', evaluationsRouter);
 app.use('/api/certificates', certificatesRouter);
 app.use('/api/checkin', checkinRouter);
+app.use('/api/admin', adminRouter);
 
 // Error handling
 app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {

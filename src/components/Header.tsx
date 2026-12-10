@@ -126,6 +126,11 @@ export const Header = () => {
                     Check-in
                   </DropdownMenuItem>
                 )}
+                {!roleLoading && userRole === 'admin' && (
+                  <DropdownMenuItem onClick={() => navigate('/admin')}>
+                    Painel
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={signOut} className="text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />

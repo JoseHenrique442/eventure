@@ -180,3 +180,16 @@ export const checkinApi = {
     return { ok: res.ok, data };
   },
 };
+
+// Admin
+export interface AdminStats {
+  totals: { total_enrollments: number; confirmed_enrollments: number; pending_enrollments: number; total_revenue: number; total_checkins: number };
+  byEvent: { id: string; name: string; start_date: string; enrollments: number; confirmed: number; revenue: number }[];
+  byTicket: { ticket_type: string; sold: number }[];
+  pending: { id: string; enrollment_date: string; participant_name: string; participant_email: string; event_name: string; ticket_type: string | null; price: number | null }[];
+}
+export const adminApi = {
+  stats: (): Promise<AdminStats> => fetchWithAuth("/admin/stats"),
+  eventEnrollments: (eventId: string): Promise<Record<string, string | number | null>[]> =>
+    fetchWithAuth(`/admin/events/${eventId}/enrollments`),
+};

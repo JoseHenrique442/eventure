@@ -4,7 +4,7 @@
 - [x] Avaliações de atividades + ranking na página do evento
 - [x] Certificado digital (imprimir/PDF) + página pública de validação
 - [x] Check-in por QR code
-- [ ] Painel do administrador (estatísticas, pagamentos pendentes, CSV)
+- [x] Painel do administrador (estatísticas, pagamentos pendentes, CSV)
 - [ ] Editar/excluir eventos e atividades; cadastro de palestrantes
 - [ ] Filtros na página inicial e controle de estoque de ingressos
 - [ ] Cancelamento de inscrição, agenda, perfil do participante
