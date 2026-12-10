@@ -42,7 +42,7 @@ const EventDetails = () => {
   const { data: enrollments, refetch: refetchEnrollments } = useEnrollments(user?.id);
 
   // Verificar se o usuário já está inscrito neste evento
-  const isEnrolled = enrollments?.some(enrollment => enrollment.event.id === id);
+  const isEnrolled = enrollments?.some(enrollment => enrollment.event.id === id && enrollment.enrollment_status !== 'cancelada');
 
   const { data: event, isLoading: eventLoading } = useQuery({
     queryKey: ["event", id],

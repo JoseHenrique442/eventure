@@ -147,4 +147,32 @@ router.post('/', authenticateUser, async (req: AuthRequest, res) => {
   }
 });
 
+// POST cancel own enrollment before the event starts; returns the ticket to stock if it was paid
+router.post('/:id/cancel', authenticateUser, (req: AuthRequest, res) => {
+  try {
+    const row = database.prepare(`
+      SELECT e.id, e.enrollment_status, e.ticket_id, ev.start_date
+      FROM enrollments e
+      JOIN participants p ON p.id = e.participant_id
+      JOIN events ev ON ev.id = e.event_id
+      WHERE e.id = ? AND p.user_id = ?
+    `).get(req.params.id, req.userId) as
+      { id: string; enrollment_status: string; ticket_id: string | null; start_date: string } | undefined;
+    if (!row) return res.status(404).json({ error: 'Inscrição não encontrada' });
+    if (row.enrollment_status === 'cancelada') return res.status(409).json({ error: 'Inscrição já cancelada' });
+    if (new Date(row.start_date) <= new Date()) {
+      return res.status(409).json({ error: 'Não é possível cancelar depois que o evento começou' });
+    }
+    transaction(() => {
+      database.prepare("UPDATE enrollments SET enrollment_status = 'cancelada' WHERE id = ?").run(row.id);
+      if (row.enrollment_status === 'confirmada' && row.ticket_id) {
+        database.prepare('UPDATE tickets SET quantity_available = quantity_available + 1 WHERE id = ?').run(row.ticket_id);
+      }
+    });
+    res.json({ message: 'Inscrição cancelada' });
+  } catch (error) {
+    res.status(500).json({ error: getErrorMessage(error) });
+  }
+});
+
 export default router;

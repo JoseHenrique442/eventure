@@ -8,3 +8,4 @@
 - Admin dashboard data comes from admin-only `/api/admin/*`; listing enrollments with payment status is admin-only too (it exposes participant emails).
 - Speakers are created with their specialization row (specialists/celebrities) in one transaction; speaker/activity links and activity/event edits are admin-only.
 - Ticket stock: checked when a pending enrollment is created and decremented atomically when it is paid (payments route); home filters live in `src/lib/eventFilters.ts`.
+- Cancellation: participants cancel their own enrollment only before the event starts; a cancelled paid enrollment returns its ticket to stock.

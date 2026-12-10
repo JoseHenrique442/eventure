@@ -102,6 +102,7 @@ export const enrollmentsApi = {
   getMyEnrollments: () => fetchWithAuth("/enrollments/my-enrollments"),
   getWithPaymentStatus: () => fetchWithAuth("/enrollments/with-payment-status"),
   getById: (id: string) => fetchWithAuth(`/enrollments/${id}`),
+  cancel: (id: string) => fetchWithAuth(`/enrollments/${id}/cancel`, { method: "POST" }),
   create: (data: EnrollmentInput) => fetchWithAuth("/enrollments", {
     method: "POST",
     body: JSON.stringify(data),

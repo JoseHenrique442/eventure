@@ -7,4 +7,5 @@
 - [x] Painel do administrador (estatísticas, pagamentos pendentes, CSV)
 - [x] Editar/excluir eventos e atividades; cadastro de palestrantes
 - [x] Filtros na página inicial e controle de estoque de ingressos
-- [ ] Cancelamento de inscrição, agenda, perfil do participante
+- [x] Cancelamento de inscrição e adicionar à agenda
+- [ ] Perfil do participante editável

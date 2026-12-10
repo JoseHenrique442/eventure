@@ -6,7 +6,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Ticket, Calendar, MapPin, FileText, Award } from "lucide-react";
+import { Ticket, Calendar, MapPin, FileText, Award, CalendarPlus, XCircle } from "lucide-react";
+import { enrollmentsApi } from "@/lib/api";
+import { downloadIcs } from "@/lib/calendar";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
+import { useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 import { useEnrollments } from "@/hooks/useEnrollments";
 import { QRCodeSVG } from "qrcode.react";
 import { format } from "date-fns";
@@ -34,6 +39,17 @@ export default function MeusIngressos() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { data: enrollments, isLoading: enrollmentsLoading } = useEnrollments(user?.id);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const cancel = async (id: string) => {
+    try {
+      await enrollmentsApi.cancel(id);
+      toast({ title: "Inscrição cancelada" });
+      queryClient.invalidateQueries();
+    } catch (e) {
+      toast({ title: "Não foi possível cancelar", description: (e as Error).message, variant: "destructive" });
+    }
+  };
 
   useEffect(() => {
     if (!loading && !user) {
@@ -158,6 +174,19 @@ export default function MeusIngressos() {
                           ) : (
                             <span className="self-center text-xs text-muted-foreground">Certificado disponível após o evento</span>
                           )
+                        )}
+                        {enrollment.enrollment_status !== "cancelada" && new Date(enrollment.event.start_date) > new Date() && (
+                          <>
+                            <Button variant="outline" onClick={() => downloadIcs(enrollment.event)}>
+                              <CalendarPlus className="h-4 w-4 mr-2" /> Adicionar à agenda
+                            </Button>
+                            <ConfirmDelete
+                              trigger={<Button variant="ghost" className="text-destructive"><XCircle className="h-4 w-4 mr-2" /> Cancelar inscrição</Button>}
+                              title="Cancelar esta inscrição?"
+                              description="Seu ingresso volta a ficar disponível para outras pessoas. Isso não pode ser desfeito."
+                              onConfirm={() => cancel(enrollment.id)}
+                            />
+                          </>
                         )}
                         {enrollment.ticket && Number(enrollment.ticket.price) > 0 && (
                           <div className="flex items-center gap-2 px-4 py-2 bg-muted rounded-lg">
