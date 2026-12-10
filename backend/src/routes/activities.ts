@@ -126,4 +126,33 @@ router.post('/', requireAdmin, async (req, res) => {
   }
 });
 
+// PUT update activity (admin only)
+router.put('/:id', requireAdmin, async (req, res) => {
+  try {
+    const { title, description, activity_date, duration, location } = req.body;
+    if (!title || !activity_date || !(Number(duration) > 0)) {
+      return res.status(400).json({ error: 'Título, data e duração são obrigatórios' });
+    }
+    const result = await query(
+      'UPDATE activities SET title = ?, description = ?, activity_date = ?, duration = ?, location = ? WHERE id = ?',
+      [title, description ?? null, activity_date, Number(duration), location ?? null, req.params.id]
+    );
+    if (!result.affectedRows) return res.status(404).json({ error: 'Atividade não encontrada' });
+    res.json({ message: 'Atividade atualizada' });
+  } catch (error) {
+    res.status(500).json({ error: getErrorMessage(error) });
+  }
+});
+
+// DELETE activity (admin only)
+router.delete('/:id', requireAdmin, async (req, res) => {
+  try {
+    const result = await query('DELETE FROM activities WHERE id = ?', [req.params.id]);
+    if (!result.affectedRows) return res.status(404).json({ error: 'Atividade não encontrada' });
+    res.json({ message: 'Atividade excluída' });
+  } catch (error) {
+    res.status(500).json({ error: getErrorMessage(error) });
+  }
+});
+
 export default router;

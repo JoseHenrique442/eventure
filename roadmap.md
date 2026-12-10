@@ -5,6 +5,6 @@
 - [x] Certificado digital (imprimir/PDF) + página pública de validação
 - [x] Check-in por QR code
 - [x] Painel do administrador (estatísticas, pagamentos pendentes, CSV)
-- [ ] Editar/excluir eventos e atividades; cadastro de palestrantes
+- [x] Editar/excluir eventos e atividades; cadastro de palestrantes
 - [ ] Filtros na página inicial e controle de estoque de ingressos
 - [ ] Cancelamento de inscrição, agenda, perfil do participante

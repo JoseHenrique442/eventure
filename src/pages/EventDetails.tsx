@@ -14,6 +14,8 @@ import { useActivitiesWithDetails } from "@/hooks/useActivitiesWithDetails";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { CreateActivityDialog } from "@/components/CreateActivityDialog";
+import { EventAdminActions } from "@/components/admin/EventAdminActions";
+import { ActivityAdminActions } from "@/components/admin/ActivityAdminActions";
 import { EnrollmentDialog } from "@/components/EnrollmentDialog";
 import { useEnrollments } from "@/hooks/useEnrollments";
 import { ActivityRating } from "@/components/ActivityRating";
@@ -137,6 +139,9 @@ const EventDetails = () => {
               Voltar
             </Button>
             
+            {!roleLoading && userRole === 'admin' && (
+              <div className="self-start mb-4"><EventAdminActions event={event} /></div>
+            )}
             <Badge className="self-start mb-4" variant="secondary">
               {eventTypeLabels[event.event_type as keyof typeof eventTypeLabels]}
             </Badge>
@@ -231,6 +236,9 @@ const EventDetails = () => {
                                 </p>
                               )}
                             </div>
+                            {!roleLoading && userRole === 'admin' && (
+                              <ActivityAdminActions activity={activity} onChange={() => refetchActivities()} />
+                            )}
                           </div>
                           
                           <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mt-3">

@@ -67,6 +67,11 @@ export const activitiesApi = {
   },
   getRanking: (limit: number = 5) => 
     fetchWithAuth(`/activities/ranking?limit=${limit}`),
+  update: (id: string, data: Partial<ActivityInput>) => fetchWithAuth(`/activities/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  }),
+  delete: (id: string) => fetchWithAuth(`/activities/${id}`, { method: "DELETE" }),
   create: (data: ActivityInput) => fetchWithAuth("/activities", {
     method: "POST",
     body: JSON.stringify(data),
@@ -114,6 +119,12 @@ export const ticketsApi = {
 
 // Speakers
 export const speakersApi = {
+  create: (data: { name: string; bio?: string; speaker_type: 'especialista' | 'celebridade'; area: string }) =>
+    fetchWithAuth("/speakers", { method: "POST", body: JSON.stringify(data) }),
+  link: (speakerId: string, activityId: string) =>
+    fetchWithAuth(`/speakers/${speakerId}/activities/${activityId}`, { method: "POST" }),
+  unlink: (speakerId: string, activityId: string) =>
+    fetchWithAuth(`/speakers/${speakerId}/activities/${activityId}`, { method: "DELETE" }),
   getWithDetails: (specialistsOnly = false) => fetchWithAuth(
     `/speakers/with-details${specialistsOnly ? '?type=especialista' : ''}`
   ),
