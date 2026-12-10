@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Ticket, Calendar, MapPin, FileText, Award } from "lucide-react";
 import { useEnrollments } from "@/hooks/useEnrollments";
+import { QRCodeSVG } from "qrcode.react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -135,6 +136,12 @@ export default function MeusIngressos() {
                         )}
                       </div>
 
+                      {enrollment.enrollment_status === "confirmada" && enrollment.confirmation_code && (
+                        <div className="flex items-center gap-4 mb-4 p-3 bg-white border rounded-lg w-fit">
+                          <QRCodeSVG value={enrollment.confirmation_code} size={96} aria-label="QR code do ingresso" />
+                          <p className="text-xs text-muted-foreground max-w-[12rem]">Apresente este QR code na entrada do evento para fazer o check-in.</p>
+                        </div>
+                      )}
                       <div className="flex flex-wrap gap-3">
                         <Button
                           variant="default"

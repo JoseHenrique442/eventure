@@ -152,6 +152,12 @@ database.exec(`
     certificate_url TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
+  CREATE TABLE IF NOT EXISTS checkins (
+    id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
+    enrollment_id TEXT NOT NULL UNIQUE REFERENCES enrollments(id) ON DELETE CASCADE,
+    checked_in_by TEXT,
+    checked_in_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
   CREATE TABLE IF NOT EXISTS evaluations (
     id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(16)))),
     participant_id TEXT NOT NULL REFERENCES participants(id) ON DELETE CASCADE,

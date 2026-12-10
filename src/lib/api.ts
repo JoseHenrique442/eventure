@@ -159,3 +159,24 @@ export const certificatesApi = {
     return data;
   },
 };
+
+// Check-in (admin)
+export interface CheckInResult {
+  message?: string;
+  error?: string;
+  participant_name?: string;
+  event_name?: string;
+  ticket_type?: string;
+  checked_in_at?: string;
+}
+export const checkinApi = {
+  checkIn: async (code: string): Promise<{ ok: boolean; data: CheckInResult }> => {
+    const token = getAuthToken();
+    const res = await fetch(`${API_BASE_URL}/checkin/${encodeURIComponent(code)}`, {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, data };
+  },
+};

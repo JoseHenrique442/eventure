@@ -12,6 +12,7 @@ import paymentsRouter from './routes/payments';
 import authRouter from './routes/auth';
 import evaluationsRouter from './routes/evaluations';
 import certificatesRouter from './routes/certificates';
+import checkinRouter from './routes/checkin';
 
 dotenv.config();
 
@@ -49,6 +50,7 @@ app.use('/api/speakers', speakersRouter);
 app.use('/api/payments', paymentsRouter);
 app.use('/api/evaluations', evaluationsRouter);
 app.use('/api/certificates', certificatesRouter);
+app.use('/api/checkin', checkinRouter);
 
 // Error handling
 app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
